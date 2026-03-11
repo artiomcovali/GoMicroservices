@@ -1,0 +1,80 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rideshare
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: docker/auth-service.Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/rideshare?sslmode=disable
+      REDIS_URL: redis:6379
+      JWT_SECRET: production-secret-change-me
+      AUTH_SERVICE_PORT: "8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  ride-service:
+    build:
+      context: .
+      dockerfile: docker/ride-service.Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/rideshare?sslmode=disable
+      REDIS_URL: redis:6379
+      JWT_SECRET: production-secret-change-me
+      RIDE_SERVICE_PORT: "8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: docker/notification-service.Dockerfile
+    ports:
+      - "8083:8083"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/rideshare?sslmode=disable
+      REDIS_URL: redis:6379
+      JWT_SECRET: production-secret-change-me
+      NOTIFICATION_SERVICE_PORT: "8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
