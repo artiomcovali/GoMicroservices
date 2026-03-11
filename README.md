@@ -9,12 +9,14 @@ I built this to work on my Go and RestAPI skills and to learn how to use Docker 
 ### Ports:
 
 8081: Auth-service
+
 8082: Ride-service
+
 8083: Notification-service
 
 ## How it works
 
-First build the docker container container: `build`
+First build the docker container container: `docker-compose up --build -d`
 
 ### Register a rider
 
