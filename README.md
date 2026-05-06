@@ -24,11 +24,11 @@ A production-grade microservices backend for a mock rideshare platform, built wi
 
 ### Services
 
-| Service | Port | Responsibility |
-|---|---|---|
-| `auth-service` | `8081` | JWT-based registration, login, token validation |
-| `ride-service` | `8082` | Ride request, driver matching, status transitions, fare calculation |
-| `notification-service` | `8083` | Event-driven notifications on ride state changes |
+| Service                | Port   | Responsibility                                                      |
+| ---------------------- | ------ | ------------------------------------------------------------------- |
+| `auth-service`         | `8081` | JWT-based registration, login, token validation                     |
+| `ride-service`         | `8082` | Ride request, driver matching, status transitions, fare calculation |
+| `notification-service` | `8083` | Event-driven notifications on ride state changes                    |
 
 ### Tech Stack
 
@@ -234,4 +234,4 @@ docker-compose up --build auth-service
 
 **Why Redis alongside Postgres?** JWT validation happens on every authenticated request. Caching session state in Redis avoids a round-trip to Postgres on every API call, keeping latency low under concurrent load.
 
-**Why Kubernetes manifests?** Docker Compose is great for local development, but the `/k8s` manifests show how this would scale in a real environment — with health probes, resource limits, and rolling update strategies.
+**Why Kubernetes manifests?** Docker compose is great for local development, but the `/k8s` manifests show how this would scale in a real environment — with health probes, resource limits, and rolling update strategies.
